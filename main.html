@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AgentHire — AI-Powered Hiring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:          #090D14;
+  --bg-card:     #0F1520;
+  --bg-raised:   #151D2B;
+  --bg-hover:    #1A2335;
+  --border:      rgba(255,255,255,.07);
+  --border-lit:  rgba(99,157,255,.30);
+  --accent:      #4F8EF7;
+  --accent-2:    #7DB0FF;
+  --accent-glow: rgba(79,142,247,.22);
+  --green:       #34D399;
+  --green-pale:  rgba(52,211,153,.12);
+  --amber:       #FBBF24;
+  --amber-pale:  rgba(251,191,36,.12);
+  --red:         #F87171;
+  --text:        #E8EDF5;
+  --text-2:      #8A97AA;
+  --text-3:      #4A5668;
+  --white:       #FFFFFF;
+  
+  --font-d: 'Outfit', sans-serif;
+  --font-b: 'DM Sans', sans-serif;
+  --font-m: 'Fira Code', monospace;
+  
+  --r-sm:  8px;  --r-md:  12px;
+  --r-lg:  18px; --r-xl:  24px; --r-2xl: 32px;
+  --sh-card: 0 4px 24px rgba(0,0,0,.45), 0 1px 4px rgba(0,0,0,.3);
+  --sh-glow: 0 0 30px rgba(79,142,247,.18);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font-b);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:var(--bg-raised);border-radius:4px;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(79,142,247,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(79,142,247,.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:200;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(9,13,20,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.nav-left{display:flex;align-items:center;gap:16px;}
+.logo{font-family:var(--font-d);font-size:20px;font-weight:800;color:var(--white);letter-spacing:-.4px;user-select:none;display:flex;align-items:center;gap:8px;}
+.logo-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--accent) 0%,#7BB3FF 100%);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 0 12px var(--accent-glow);}
+.logo span{color:var(--accent);}
+.nav-tabs{display:flex;gap:2px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-md);padding:4px;}
+.nav-tab{padding:7px 16px;border-radius:var(--r-sm);font-size:13px;font-weight:500;font-family:var(--font-b);cursor:pointer;border:none;background:transparent;color:var(--text-2);transition:all .18s ease;}
+.nav-tab:hover{color:var(--text);background:var(--bg-raised);}
+.nav-tab.active{background:var(--accent);color:var(--white);box-shadow:0 2px 10px var(--accent-glow);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.nav-avatar{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#1E3A5F,#2A5298);border:1.5px solid var(--border-lit);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--accent-2);cursor:pointer;font-family:var(--font-d);}
+.nav-notif{width:34px;height:34px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:border-color .15s;font-size:15px;}
+.nav-notif:hover{border-color:var(--border-lit);}
+.notif-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);}
+
+/* APP / PAGE */
+.app{position:relative;z-index:1;min-height:calc(100vh - 60px);}
+.page{display:none;padding:32px 36px;animation:pageIn .25s ease;}
+.page.active{display:block;}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* HOME */
+.home-hero{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-bottom:52px;}
+.hero-left{max-width:520px;}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.25);border-radius:20px;padding:5px 14px 5px 8px;font-size:12px;font-weight:600;color:var(--accent-2);letter-spacing:.03em;text-transform:uppercase;margin-bottom:24px;}
+.hero-pill-dot{width:20px;height:20px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;animation:glowPulse 2.5s infinite;}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 var(--accent-glow)}50%{box-shadow:0 0 0 8px rgba(79,142,247,0)}}
+.hero-h1{font-family:var(--font-d);font-size:52px;font-weight:800;line-height:1.05;letter-spacing:-1.5px;color:var(--white);margin-bottom:20px;}
+.hero-h1 .hl{background:linear-gradient(90deg,var(--accent) 0%,#A78BFA 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:16px;color:var(--text-2);line-height:1.7;margin-bottom:32px;}
+.hero-ctas{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.btn-primary{background:var(--accent);color:var(--white);border:none;cursor:pointer;padding:13px 28px;border-radius:var(--r-md);font-size:14px;font-weight:600;font-family:var(--font-b);box-shadow:0 4px 20px var(--accent-glow);transition:all .18s ease;display:inline-flex;align-items:center;gap:8px;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(79,142,247,.4);background:var(--accent-2);}
+.btn-ghost{background:transparent;color:var(--text-2);border:1px solid var(--border);cursor:pointer;padding:13px 22px;border-radius:var(--r-md);font-size:14px;font-weight:500;font-family:var(--font-b);transition:all .18s ease;display:inline-flex;align-items:center;gap:8px;}
+.btn-ghost:hover{border-color:var(--border-lit);color:var(--text);background:var(--bg-raised);}
+.hero-stats{display:flex;gap:28px;margin-top:36px;padding-top:28px;border-top:1px solid var(--border);}
+.hero-stat-num{font-family:var(--font-d);font-size:26px;font-weight:800;color:var(--white);line-height:1;}
+.hero-stat-num span{color:var(--accent);}
+.hero-stat-lbl{font-size:11px;color:var(--text-3);margin-top:4px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;}
+
+.hero-right{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:24px;box-shadow:var(--sh-card);position:relative;overflow:hidden;}
+.hero-right::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(79,142,247,.10) 0%,transparent 70%);pointer-events:none;}
+.live-label{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:var(--text-3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-pale);animation:livePulse 1.8s infinite;}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.5}}
+.job-cards-list{display:flex;flex-direction:column;gap:10px;}
+.job-card-mini{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;transition:all .18s ease;cursor:pointer;}
+.job-card-mini:hover{border-color:var(--border-lit);transform:translateX(4px);background:var(--bg-hover);}
+.job-card-mini-left{display:flex;align-items:center;gap:12px;}
+.job-co-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--bg-card),var(--bg-hover));border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;}
+.job-mini-title{font-size:13px;font-weight:600;color:var(--text);}
+.job-mini-co{font-size:11.5px;color:var(--text-2);margin-top:2px;}
+.job-mini-badge{font-size:11px;font-family:var(--font-m);font-weight:600;color:var(--accent);background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.2);border-radius:20px;padding:3px 10px;}
+
+.section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px;}
+.section-title{font-family:var(--font-d);font-size:20px;font-weight:700;color:var(--white);letter-spacing:-.3px;}
+.section-link{font-size:12.5px;color:var(--accent);cursor:pointer;text-decoration:none;font-weight:500;}
+.section-link:hover{text-decoration:underline;}
+
+.steps-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:52px;}
+.step-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:24px 20px;position:relative;overflow:hidden;transition:all .22s ease;cursor:default;}
+.step-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent) 0%,#A78BFA 100%);transform:scaleX(0);transform-origin:left;transition:transform .3s ease;}
+.step-card:hover{border-color:var(--border-lit);transform:translateY(-4px);box-shadow:var(--sh-glow);}
+.step-card:hover::after{transform:scaleX(1);}
+.step-num{font-family:var(--font-m);font-size:10px;font-weight:600;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;}
+.step-icon-wrap{width:44px;height:44px;border-radius:12px;background:rgba(79,142,247,.08);border:1px solid rgba(79,142,247,.15);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:14px;}
+.step-title{font-size:14px;font-weight:700;color:var(--white);margin-bottom:6px;}
+.step-desc{font-size:12.5px;color:var(--text-2);line-height:1.65;}
+
+.company-strip-wrap{margin-bottom:12px;}
+.company-strip{display:flex;gap:12px;flex-wrap:wrap;}
+.company-chip{display:flex;align-items:center;gap:8px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);padding:10px 16px;font-size:13px;font-weight:500;color:var(--text-2);transition:all .15s;cursor:pointer;}
+.company-chip:hover{border-color:var(--border-lit);color:var(--text);}
+.chip-emoji{font-size:18px;}
+.chip-open{font-size:10.5px;font-family:var(--font-m);color:var(--accent);background:rgba(79,142,247,.08);border-radius:20px;padding:2px 8px;}
+
+/* INTERVIEW */
+.interview-layout{display:grid;grid-template-columns:280px 1fr 220px;gap:16px;align-items:start;}
+.agent-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:22px;box-shadow:var(--sh-card);}
+.agent-avatar{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#1A2F52,#1E3A6E);border:1.5px solid var(--border-lit);display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:14px;box-shadow:0 4px 16px rgba(79,142,247,.2);position:relative;}
+.agent-status{position:absolute;bottom:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:var(--green);border:2.5px solid var(--bg-card);}
+.agent-name{font-size:15px;font-weight:700;color:var(--white);margin-bottom:2px;font-family:var(--font-d);}
+.agent-role{font-size:12px;color:var(--text-2);margin-bottom:14px;}
+.company-tag{display:inline-flex;align-items:center;gap:6px;background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--r-sm);padding:5px 10px;font-size:12px;color:var(--text-2);margin-bottom:20px;font-weight:500;}
+.section-label{font-size:10px;font-weight:700;color:var(--text-3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;font-family:var(--font-m);}
+.progress-track{height:6px;background:var(--bg-raised);border-radius:3px;overflow:hidden;margin-bottom:6px;border:1px solid var(--border);}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent) 0%,#A78BFA 100%);border-radius:3px;transition:width .55s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px var(--accent-glow);}
+#prog-label{font-size:11px;color:var(--text-2);margin-bottom:20px;font-weight:500;font-family:var(--font-m);}
+.divider{height:1px;background:var(--border);margin:16px 0;}
+.score-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.score-row:last-child{border-bottom:none;}
+.score-label{font-size:12.5px;color:var(--text-2);}
+.score-val{font-size:13px;font-weight:700;color:var(--white);font-family:var(--font-m);}
+.score-val.lit{color:var(--accent);}
+
+.chat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);display:flex;flex-direction:column;height:580px;box-shadow:var(--sh-card);overflow:hidden;}
+.chat-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg-raised);}
+.chat-header-left{display:flex;align-items:center;gap:9px;}
+.chat-header-title{font-size:14px;font-weight:600;color:var(--white);font-family:var(--font-d);}
+.chat-header-sub{font-size:11.5px;color:var(--text-2);margin-top:1px;}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-pale);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+.chat-timer{font-family:var(--font-m);font-size:13px;font-weight:600;color:var(--accent);background:rgba(79,142,247,.08);border:1px solid rgba(79,142,247,.18);border-radius:var(--r-sm);padding:4px 12px;}
+.chat-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;background:var(--bg);}
+.msg{max-width:80%;display:flex;flex-direction:column;}
+.msg.ai{align-self:flex-start;}
+.msg.user{align-self:flex-end;}
+.msg-bubble{padding:12px 16px;border-radius:16px;font-size:13.5px;line-height:1.7;word-break:break-word;}
+.msg.ai .msg-bubble{background:var(--bg-card);color:var(--text);border:1px solid var(--border);border-bottom-left-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.msg.user .msg-bubble{background:linear-gradient(135deg,var(--accent) 0%,#6FA8FF 100%);color:var(--white);border-bottom-right-radius:5px;box-shadow:0 4px 16px var(--accent-glow);}
+.msg-time{font-size:10.5px;color:var(--text-3);margin-top:4px;padding:0 4px;font-family:var(--font-m);}
+.msg.user .msg-time{text-align:right;}
+.chat-input-row{padding:14px 16px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:center;background:var(--bg-card);}
+.chat-input{flex:1;border:1px solid var(--border);border-radius:var(--r-md);padding:11px 15px;font-size:13.5px;background:var(--bg-raised);color:var(--text);outline:none;font-family:var(--font-b);transition:border-color .15s,box-shadow .15s;}
+.chat-input:focus{border-color:rgba(79,142,247,.5);box-shadow:0 0 0 3px rgba(79,142,247,.08);}
+.chat-input::placeholder{color:var(--text-3);}
+.send-btn{background:var(--accent);color:var(--white);border:none;border-radius:var(--r-md);padding:11px 20px;font-size:13px;font-weight:600;font-family:var(--font-b);cursor:pointer;box-shadow:0 2px 10px var(--accent-glow);transition:all .15s;}
+.send-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px var(--accent-glow);}
+.typing{display:inline-flex;align-items:center;gap:5px;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:16px;border-bottom-left-radius:5px;width:fit-content;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--text-3);animation:dotBounce 1.3s infinite;}
+.dot:nth-child(2){animation-delay:.22s;}
+.dot:nth-child(3){animation-delay:.44s;}
+@keyframes dotBounce{0%,60%,100%{transform:translateY(0);background:var(--text-3)}30%{transform:translateY(-7px);background:var(--accent)}}
+
+.criteria-panel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:20px;box-shadow:var(--sh-card);}
+.criteria-item{margin-bottom:18px;}
+.criteria-item:last-child{margin-bottom:0;}
+.criteria-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.criteria-name{font-size:12.5px;font-weight:600;color:var(--text);}
+.criteria-score{font-size:12px;font-family:var(--font-m);font-weight:600;color:var(--accent);}
+.criteria-bar{height:5px;background:var(--bg-raised);border-radius:3px;overflow:hidden;}
+.criteria-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),#A78BFA);transition:width .6s cubic-bezier(.4,0,.2,1);box-shadow:0 0 6px var(--accent-glow);}
+.tip-box{background:rgba(79,142,247,.06);border:1px solid rgba(79,142,247,.18);border-radius:var(--r-md);padding:12px 14px;margin-top:20px;font-size:12px;color:var(--text-2);line-height:1.6;}
+.tip-box strong{color:var(--accent-2);}
+
+/* RESULT */
+.result-layout{display:grid;grid-template-columns:460px 1fr;gap:20px;align-items:start;max-width:900px;margin:0 auto;}
+.result-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:36px 32px 28px;text-align:center;box-shadow:var(--sh-card);position:relative;overflow:hidden;}
+.result-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),#A78BFA,var(--green));}
+.result-card::after{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(79,142,247,.06) 0%,transparent 70%);pointer-events:none;}
+.score-circle{width:120px;height:120px;border-radius:50%;border:3px solid var(--accent);display:flex;align-items:center;justify-content:center;flex-direction:column;margin:0 auto 22px;background:rgba(79,142,247,.06);box-shadow:0 0 0 10px rgba(79,142,247,.05),var(--sh-glow);position:relative;z-index:1;}
+.score-big{font-family:var(--font-d);font-size:38px;font-weight:800;color:var(--accent);line-height:1;}
+.score-sub{font-size:12px;color:var(--text-2);font-family:var(--font-m);}
+.result-name{font-family:var(--font-d);font-size:22px;font-weight:700;color:var(--white);margin-bottom:4px;}
+.result-role{font-size:13px;color:var(--text-2);margin-bottom:24px;}
+.metrics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px;}
+.metric-box{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--r-md);padding:16px 10px;transition:all .18s;cursor:default;}
+.metric-box:hover{border-color:var(--border-lit);background:var(--bg-hover);}
+.metric-val{font-family:var(--font-d);font-size:28px;font-weight:800;color:var(--accent);line-height:1;}
+.metric-lbl{font-size:10.5px;color:var(--text-3);margin-top:5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;}
+.nft-badge{border:1px solid var(--border-lit);border-radius:var(--r-lg);padding:16px 18px;display:flex;align-items:center;gap:14px;margin-bottom:18px;text-align:left;background:linear-gradient(135deg,rgba(79,142,247,.06),rgba(79,142,247,.02));transition:box-shadow .18s;}
+.nft-badge:hover{box-shadow:var(--sh-glow);}
+.nft-icon{width:46px;height:46px;border-radius:var(--r-md);background:linear-gradient(135deg,rgba(79,142,247,.15),rgba(79,142,247,.05));border:1px solid rgba(79,142,247,.25);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.nft-title{font-size:13.5px;font-weight:700;color:var(--white);}
+.nft-hash{font-size:12px;color:var(--accent);font-family:var(--font-m);margin-top:3px;}
+.nft-chain{font-size:11px;color:var(--text-2);margin-top:2px;}
+.mint-btn{background:linear-gradient(135deg,var(--accent) 0%,#6FA8FF 100%);color:var(--white);border:none;padding:14px 28px;border-radius:var(--r-md);font-size:14px;font-weight:700;font-family:var(--font-b);cursor:pointer;width:100%;box-shadow:0 4px 20px var(--accent-glow);transition:all .18s ease;}
+.mint-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(79,142,247,.45);}
+.mint-btn:disabled{opacity:.55;cursor:not-allowed;}
+.minted-badge{display:inline-flex;align-items:center;gap:7px;background:var(--green-pale);color:var(--green);border:1px solid rgba(52,211,153,.25);font-size:13px;font-weight:700;padding:10px 20px;border-radius:var(--r-md);margin-top:12px;animation:popIn .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+
+.result-side{display:flex;flex-direction:column;gap:14px;}
+.skill-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:22px;box-shadow:var(--sh-card);}
+.skill-title{font-size:14px;font-weight:700;color:var(--white);margin-bottom:16px;font-family:var(--font-d);}
+.skill-item{margin-bottom:14px;}
+.skill-item:last-child{margin-bottom:0;}
+.skill-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.skill-name{font-size:12.5px;color:var(--text-2);font-weight:500;}
+.skill-score{font-size:12px;font-family:var(--font-m);font-weight:600;color:var(--text);}
+.skill-bar{height:5px;background:var(--bg-raised);border-radius:3px;overflow:hidden;}
+.skill-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1);}
+.share-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:20px;box-shadow:var(--sh-card);}
+.share-title{font-size:13.5px;font-weight:700;color:var(--white);margin-bottom:14px;font-family:var(--font-d);}
+.share-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.share-btn{flex:1;min-width:80px;padding:9px 12px;border-radius:var(--r-md);font-size:12px;font-weight:600;font-family:var(--font-b);border:1px solid var(--border);cursor:pointer;background:var(--bg-raised);color:var(--text-2);transition:all .15s;text-align:center;}
+.share-btn:hover{border-color:var(--border-lit);color:var(--text);}
+
+/* LEADERBOARD */
+.lb-layout{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start;}
+.lb-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+.lb-title{font-family:var(--font-d);font-size:22px;font-weight:800;color:var(--white);}
+.lb-sub{font-size:12.5px;color:var(--text-2);margin-top:3px;}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;}
+.filter-chip{padding:6px 14px;border-radius:20px;font-size:12.5px;font-weight:500;border:1px solid var(--border);background:var(--bg-card);color:var(--text-2);cursor:pointer;transition:all .15s;font-family:var(--font-b);}
+.filter-chip:hover{border-color:var(--border-lit);color:var(--text);}
+.filter-chip.active{background:rgba(79,142,247,.1);color:var(--accent);border-color:rgba(79,142,247,.3);font-weight:600;}
+.lb-table{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--sh-card);}
+.lb-row{display:grid;grid-template-columns:50px 1fr 90px 105px 75px 90px;gap:12px;padding:14px 20px;align-items:center;border-bottom:1px solid rgba(255,255,255,.04);transition:background .15s;}
+.lb-row:last-child{border-bottom:none;}
+.lb-row:not(.head):hover{background:var(--bg-raised);}
+.lb-row.head{background:var(--bg-raised);font-size:10.5px;color:var(--text-3);font-weight:700;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--border);padding:11px 20px;font-family:var(--font-m);}
+.rank{font-family:var(--font-m);font-size:13px;font-weight:700;color:var(--text-3);text-align:center;}
+.medal{font-size:18px;text-align:center;}
+.candidate-info{display:flex;align-items:center;gap:12px;}
+.avatar{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#1A2F52,#1E3A6E);border:1.5px solid var(--border-lit);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent-2);flex-shrink:0;font-family:var(--font-d);}
+.cand-name{font-size:13.5px;font-weight:600;color:var(--white);}
+.cand-role{font-size:11.5px;color:var(--text-2);margin-top:2px;}
+.score-pill{display:inline-flex;align-items:center;justify-content:center;background:rgba(79,142,247,.1);color:var(--accent);border:1px solid rgba(79,142,247,.25);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:700;font-family:var(--font-m);}
+.score-pill.high{background:var(--green-pale);color:var(--green);border-color:rgba(52,211,153,.25);}
+.verified-pill{display:inline-flex;align-items:center;gap:5px;background:var(--green-pale);color:var(--green);border:1px solid rgba(52,211,153,.2);border-radius:20px;padding:4px 11px;font-size:11.5px;font-weight:600;}
+.trend-up{color:var(--green);font-size:12px;font-weight:600;font-family:var(--font-m);}
+.trend-dn{color:var(--red);font-size:12px;font-weight:600;font-family:var(--font-m);}
+.trend-eq{color:var(--text-3);font-size:12px;font-family:var(--font-m);}
+.action-btn{font-size:12px;color:var(--accent);background:rgba(79,142,247,.08);border:1px solid rgba(79,142,247,.2);border-radius:var(--r-sm);padding:5px 12px;cursor:pointer;font-weight:600;font-family:var(--font-b);transition:all .15s;}
+.action-btn:hover{background:var(--accent);color:var(--white);}
+
+.lb-side{display:flex;flex-direction:column;gap:14px;}
+.stats-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:20px;box-shadow:var(--sh-card);}
+.stats-card-title{font-size:13.5px;font-weight:700;color:var(--white);margin-bottom:16px;font-family:var(--font-d);}
+.stat-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.stat-item:last-child{border-bottom:none;}
+.stat-lbl{font-size:12.5px;color:var(--text-2);}
+.stat-val{font-size:13px;font-weight:700;color:var(--white);font-family:var(--font-m);}
+.stat-val.accent{color:var(--accent);}
+.stat-val.green{color:var(--green);}
+.activity-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:20px;box-shadow:var(--sh-card);}
+.activity-title{font-size:13.5px;font-weight:700;color:var(--white);margin-bottom:14px;font-family:var(--font-d);}
+.activity-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.activity-item:last-child{border-bottom:none;}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.act-dot.green{background:var(--green);}
+.act-dot.accent{background:var(--accent);}
+.act-dot.amber{background:var(--amber);}
+.activity-text{font-size:12px;color:var(--text-2);line-height:1.5;}
+.activity-text strong{color:var(--text);}
+.activity-time{font-size:10.5px;color:var(--text-3);font-family:var(--font-m);margin-top:2px;}
+
+/* ══ RESPONSIVE ADJUSTMENTS ══ */
+@media (max-width: 1024px) {
+  .interview-layout {
+    grid-template-columns: 240px 1fr;
+  }
+  .criteria-panel {
+    grid-column: span 2;
+  }
+  .result-layout {
+    grid-template-columns: 1fr;
+  }
+  .lb-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .nav {
+    height: auto;
+    padding: 16px 20px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .nav-tabs {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .nav-tab {
+    white-space: nowrap;
+  }
+  .home-hero {
+    grid-template-columns: 1fr;
+    margin-bottom: 32px;
+  }
+  .hero-h1 {
+    font-size: 42px;
+  }
+  .steps-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .interview-layout {
+    grid-template-columns: 1fr;
+  }
+  .criteria-panel {
+    grid-column: 1;
+  }
+  .chat-card {
+    height: 500px;
+  }
+  .lb-table {
+    overflow-x: auto;
+    display: block;
+    white-space: nowrap;
+  }
+  .lb-row {
+    min-width: 600px;
+  }
+  .page {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .steps-row {
+    grid-template-columns: 1fr;
+  }
+  .hero-h1 {
+    font-size: 36px;
+  }
+  .hero-stats {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+  .nav-tabs {
+    justify-content: space-between;
+  }
+}
+</style>
+
+<div class="app">
+
+<div class="nav">
+  <div class="nav-left">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      Agent<span>Hire</span>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home')">🏠 Home</button>
+    <button class="nav-tab" onclick="showPage('interview')">🤖 Interview</button>
+    <button class="nav-tab" onclick="showPage('result')">🏆 Certificate</button>
+    <button class="nav-tab" onclick="showPage('leaderboard')">📊 Leaderboard</button>
+  </div>
+  <div class="nav-right">
+    <div class="nav-notif">🔔<div class="notif-dot"></div></div>
+    <div class="nav-avatar">RS</div>
+  </div>
+</div>
+
+<div id="page-home" class="page active">
+  <div class="home-hero">
+    <div class="hero-left">
+      <div class="hero-pill">
+        <div class="hero-pill-dot">✦</div>
+        AI-Powered Hiring · On-Chain Results
+      </div>
+      <h1 class="hero-h1">Skip the CV.<br><span class="hl">Get hired</span><br>on merit.</h1>
+      <p class="hero-sub">Companies deploy AI agents to challenge you with real work scenarios. Your performance is scored and verified on Polygon — no bias, no gatekeepers.</p>
+      <div class="hero-ctas">
+        <button class="btn-primary" onclick="showPage('interview')">Start Interview ↗</button>
+        <button class="btn-ghost">Watch Demo ▶</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-num">2<span>k+</span></div><div class="hero-stat-lbl">Interviews done</div></div>
+        <div class="hero-stat"><div class="hero-stat-num">48<span>h</span></div><div class="hero-stat-lbl">Avg. to hire</div></div>
+        <div class="hero-stat"><div class="hero-stat-num">94<span>%</span></div><div class="hero-stat-lbl">Hire match rate</div></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="live-label"><div class="live-dot"></div>Live open roles</div>
+      <div class="job-cards-list">
+        <div class="job-card-mini" onclick="showPage('interview')">
+          <div class="job-card-mini-left">
+            <div class="job-co-icon">🏢</div>
+            <div><div class="job-mini-title">Frontend Developer</div><div class="job-mini-co">TechCorp Inc. · Remote</div></div>
+          </div>
+          <div class="job-mini-badge">Top 12%</div>
+        </div>
+        <div class="job-card-mini">
+          <div class="job-card-mini-left">
+            <div class="job-co-icon">🏦</div>
+            <div><div class="job-mini-title">Backend Engineer</div><div class="job-mini-co">Finova · Hybrid</div></div>
+          </div>
+          <div class="job-mini-badge">Top 8%</div>
+        </div>
+        <div class="job-card-mini">
+          <div class="job-card-mini-left">
+            <div class="job-co-icon">🎨</div>
+            <div><div class="job-mini-title">Product Designer</div><div class="job-mini-co">CreativeX · On-site</div></div>
+          </div>
+          <div class="job-mini-badge">Top 20%</div>
+        </div>
+        <div class="job-card-mini">
+          <div class="job-card-mini-left">
+            <div class="job-co-icon">🤖</div>
+            <div><div class="job-mini-title">ML Engineer</div><div class="job-mini-co">NeuralWave · Remote</div></div>
+          </div>
+          <div class="job-mini-badge">Top 5%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head"><div class="section-title">How it works</div></div>
+  <div class="steps-row">
+    <div class="step-card">
+      <div class="step-num">Step · 01</div>
+      <div class="step-icon-wrap">🎯</div>
+      <div class="step-title">Pick a role</div>
+      <div class="step-desc">Browse companies and their deployed AI hiring agents. Filter by role, stack, or remote preference.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">Step · 02</div>
+      <div class="step-icon-wrap">⚡</div>
+      <div class="step-title">Get challenged</div>
+      <div class="step-desc">The AI agent gives you 3 real, role-specific challenges. No trick questions — just your actual skills.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">Step · 03</div>
+      <div class="step-icon-wrap">📊</div>
+      <div class="step-title">AI scores you</div>
+      <div class="step-desc">Evaluated across Relevance, Creativity, and Depth by the same model companies trust.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">Step · 04</div>
+      <div class="step-icon-wrap">⛓</div>
+      <div class="step-title">Mint &amp; get hired</div>
+      <div class="step-desc">Your score is minted as an NFT on Polygon. Tamper-proof, verifiable, forever yours.</div>
+    </div>
+  </div>
+
+  <div class="section-head"><div class="section-title">Hiring partners</div><span class="section-link">View all →</span></div>
+  <div class="company-strip-wrap">
+    <div class="company-strip">
+      <div class="company-chip"><span class="chip-emoji">🏢</span> TechCorp <span class="chip-open">4 open</span></div>
+      <div class="company-chip"><span class="chip-emoji">🏦</span> Finova <span class="chip-open">2 open</span></div>
+      <div class="company-chip"><span class="chip-emoji">🎨</span> CreativeX <span class="chip-open">3 open</span></div>
+      <div class="company-chip"><span class="chip-emoji">🤖</span> NeuralWave <span class="chip-open">1 open</span></div>
+      <div class="company-chip"><span class="chip-emoji">🚀</span> LaunchPad <span class="chip-open">5 open</span></div>
+      <div class="company-chip"><span class="chip-emoji">🔐</span> SecureStack <span class="chip-open">2 open</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="page-interview" class="page">
+  <div class="interview-layout">
+    <div>
+      <div class="agent-card">
+        <div class="agent-avatar">🤖<div class="agent-status"></div></div>
+        <div class="agent-name">Aria</div>
+        <div class="agent-role">Hiring Agent · Frontend Dev</div>
+        <div class="company-tag">🏢 TechCorp Inc.</div>
+        <div class="section-label">Challenge Progress</div>
+        <div class="progress-track"><div class="progress-fill" id="prog" style="width:33%"></div></div>
+        <div id="prog-label">1 of 3 challenges</div>
+        <div class="divider"></div>
+        <div class="section-label">Live Scores</div>
+        <div class="score-row"><span class="score-label">Relevance</span><span class="score-val" id="sc-rel">—</span></div>
+        <div class="score-row"><span class="score-label">Creativity</span><span class="score-val" id="sc-cre">—</span></div>
+        <div class="score-row"><span class="score-label">Depth</span><span class="score-val" id="sc-dep">—</span></div>
+        <div class="score-row"><span class="score-label">Overall</span><span class="score-val lit" id="sc-overall">—</span></div>
+        <div class="divider"></div>
+        <div class="section-label">Role Details</div>
+        <div class="score-row"><span class="score-label">Role</span><span class="score-val" style="font-size:11px">Frontend Dev</span></div>
+        <div class="score-row"><span class="score-label">Level</span><span class="score-val" style="font-size:11px">Mid–Senior</span></div>
+        <div class="score-row"><span class="score-label">Format</span><span class="score-val" style="font-size:11px">3 Challenges</span></div>
+      </div>
+    </div>
+
+    <div class="chat-card">
+      <div class="chat-header">
+        <div class="chat-header-left">
+          <div class="status-dot"></div>
+          <div>
+            <div class="chat-header-title">Live Interview Room</div>
+            <div class="chat-header-sub">Frontend Developer · TechCorp Inc.</div>
+          </div>
+        </div>
+        <div class="chat-timer" id="chat-timer">12:00</div>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg ai">
+          <div class="msg-bubble">Hi! I'm Aria, TechCorp's AI hiring agent. No CV needed — just show me what you can do. Ready to start? 🚀</div>
+          <div class="msg-time">Now</div>
+        </div>
+        <div class="msg ai">
+          <div class="msg-bubble">🎯 <strong>Challenge 1:</strong> You notice a React component re-renders 50 times per second even when no state changes. Walk me through how you'd debug and fix this.</div>
+          <div class="msg-time">Now</div>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="chat-input" placeholder="Type your answer… (Enter to send)" onkeydown="if(event.key==='Enter')sendMsg()"/>
+        <button class="send-btn" onclick="sendMsg()">Send ↗</button>
+      </div>
+    </div>
+
+    <div class="criteria-panel">
+      <div class="section-label">Scoring Criteria</div>
+      <div class="criteria-item">
+        <div class="criteria-head"><span class="criteria-name">Relevance</span><span class="criteria-score" id="cr-rel">—</span></div>
+        <div class="criteria-bar"><div class="criteria-fill" id="cfill-rel" style="width:0%"></div></div>
+      </div>
+      <div class="criteria-item">
+        <div class="criteria-head"><span class="criteria-name">Creativity</span><span class="criteria-score" id="cr-cre">—</span></div>
+        <div class="criteria-bar"><div class="criteria-fill" id="cfill-cre" style="width:0%"></div></div>
+      </div>
+      <div class="criteria-item">
+        <div class="criteria-head"><span class="criteria-name">Depth</span><span class="criteria-score" id="cr-dep">—</span></div>
+        <div class="criteria-bar"><div class="criteria-fill" id="cfill-dep" style="width:0%"></div></div>
+      </div>
+      <div class="tip-box">
+        <strong>💡 Tip:</strong> Be specific. Reference real tools, patterns, or trade-offs you've encountered. Aria rewards depth over brevity.
+      </div>
+      <div style="margin-top:20px">
+        <div class="section-label">Your Rank Preview</div>
+        <div style="font-size:28px;font-family:var(--font-d);color:var(--accent);font-weight:800;margin-top:4px" id="rank-preview">—</div>
+        <div style="font-size:11.5px;color:var(--text-2);margin-top:2px">of candidates for this role</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-result" class="page">
+  <div class="result-layout">
+    <div class="result-card">
+      <div class="score-circle">
+        <div class="score-big">87</div>
+        <div class="score-sub">/ 100</div>
+      </div>
+      <div class="result-name">Rahul Sharma</div>
+      <div class="result-role">Frontend Developer · TechCorp Inc. · April 2026</div>
+      <div class="metrics-grid">
+        <div class="metric-box"><div class="metric-val">91</div><div class="metric-lbl">Relevance</div></div>
+        <div class="metric-box"><div class="metric-val">82</div><div class="metric-lbl">Creativity</div></div>
+        <div class="metric-box"><div class="metric-val">88</div><div class="metric-lbl">Depth</div></div>
+      </div>
+      <div class="nft-badge">
+        <div class="nft-icon">⛓</div>
+        <div>
+          <div class="nft-title">Performance Certificate NFT</div>
+          <div class="nft-hash" id="nft-hash">0x0000...0000</div>
+          <div class="nft-chain">Polygon Mumbai Testnet · ERC-721</div>
+        </div>
+      </div>
+      <button class="mint-btn" id="mint-btn" onclick="mintNFT()">⛓ Mint Certificate on Polygon</button>
+      <div id="minted-msg" style="display:none"><div class="minted-badge">✓ Certificate minted on Polygon!</div></div>
+    </div>
+
+    <div class="result-side">
+      <div class="skill-card">
+        <div class="skill-title">Skill Breakdown</div>
+        <div class="skill-item">
+          <div class="skill-head"><span class="skill-name">React &amp; Hooks</span><span class="skill-score">92/100</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="width:92%;background:linear-gradient(90deg,#4F8EF7,#7DB0FF)"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-head"><span class="skill-name">Performance Optimization</span><span class="skill-score">87/100</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="width:87%;background:linear-gradient(90deg,#34D399,#6EE7B7)"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-head"><span class="skill-name">Accessibility &amp; UX</span><span class="skill-score">80/100</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="width:80%;background:linear-gradient(90deg,#A78BFA,#C4B5FD)"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-head"><span class="skill-name">Debugging &amp; Problem Solving</span><span class="skill-score">85/100</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="width:85%;background:linear-gradient(90deg,#FBBF24,#FCD34D)"></div></div>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-title">Leaderboard Position</div>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
+          <div style="font-family:var(--font-d);font-size:44px;font-weight:800;color:var(--accent);line-height:1">#2</div>
+          <div>
+            <div style="font-size:13px;color:var(--text);font-weight:600">Top 8% of candidates</div>
+            <div style="font-size:12px;color:var(--text-2);margin-top:3px">Frontend Developer · TechCorp</div>
+          </div>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-2);line-height:1.6">You're <strong style="color:var(--green)">7 points</strong> ahead of 3rd place. Mint your certificate to lock in your rank.</div>
+      </div>
+
+      <div class="share-card">
+        <div class="share-title">Share your result</div>
+        <div class="share-btns">
+          <div class="share-btn">𝕏 Twitter</div>
+          <div class="share-btn">in LinkedIn</div>
+          <div class="share-btn">📋 Copy link</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-leaderboard" class="page">
+  <div class="lb-layout">
+    <div class="lb-main">
+      <div class="lb-header">
+        <div>
+          <div class="lb-title">Top Candidates</div>
+          <div class="lb-sub">Updated live · Scores verified on-chain</div>
+        </div>
+        <div class="filter-row">
+          <div class="filter-chip active">All roles</div>
+          <div class="filter-chip">Frontend</div>
+          <div class="filter-chip">Backend</div>
+          <div class="filter-chip">Design</div>
+          <div class="filter-chip">ML/AI</div>
+        </div>
+      </div>
+
+      <div class="lb-table">
+        <div class="lb-row head">
+          <div></div><div>Candidate</div><div>Score</div><div>Verified</div><div>Trend</div><div>Action</div>
+        </div>
+        <div class="lb-row">
+          <div class="medal">🥇</div>
+          <div class="candidate-info"><div class="avatar">PS</div><div><div class="cand-name">Priya Singh</div><div class="cand-role">Frontend · TechCorp</div></div></div>
+          <div><span class="score-pill high">94</span></div>
+          <div><span class="verified-pill">✓ On-chain</span></div>
+          <div><span class="trend-up">↑ +2</span></div>
+          <div><button class="action-btn">View</button></div>
+        </div>
+        <div class="lb-row" style="background:rgba(79,142,247,.04);border-left:3px solid var(--accent)">
+          <div class="medal">🥈</div>
+          <div class="candidate-info">
+            <div class="avatar" style="border-color:var(--accent)">RS</div>
+            <div>
+              <div class="cand-name">Rahul Sharma <span style="font-size:10px;color:var(--accent);background:rgba(79,142,247,.12);padding:2px 8px;border-radius:20px;margin-left:6px">You</span></div>
+              <div class="cand-role">Frontend · TechCorp</div>
+            </div>
+          </div>
+          <div><span class="score-pill">87</span></div>
+          <div><span class="verified-pill">✓ On-chain</span></div>
+          <div><span class="trend-up">↑ +3</span></div>
+          <div><button class="action-btn">View</button></div>
+        </div>
+        <div class="lb-row">
+          <div class="medal">🥉</div>
+          <div class="candidate-info"><div class="avatar">AK</div><div><div class="cand-name">Aisha Khan</div><div class="cand-role">Backend · Finova</div></div></div>
+          <div><span class="score-pill">85</span></div>
+          <div><span class="verified-pill">✓ On-chain</span></div>
+          <div><span class="trend-eq">— 0</span></div>
+          <div><button class="action-btn">View</button></div>
+        </div>
+        <div class="lb-row">
+          <div class="rank">4</div>
+          <div class="candidate-info"><div class="avatar">MR</div><div><div class="cand-name">Mihir Rao</div><div class="cand-role">Design · CreativeX</div></div></div>
+          <div><span class="score-pill">81</span></div>
+          <div><span class="verified-pill">✓ On-chain</span></div>
+          <div><span class="trend-dn">↓ −1</span></div>
+          <div><button class="action-btn">View</button></div>
+        </div>
+        <div class="lb-row">
+          <div class="rank">5</div>
+          <div class="candidate-info"><div class="avatar">NK</div><div><div class="cand-name">Neha Kulkarni</div><div class="cand-role">Backend · TechCorp</div></div></div>
+          <div><span class="score-pill">79</span></div>
+          <div><span class="verified-pill">✓ On-chain</span></div>
+          <div><span class="trend-up">↑ +1</span></div>
+          <div><button class="action-btn">View</button></div>
+        </div>
+        <div class="lb-row">
+          <div class="rank">6</div>
+          <div class="candidate-info"><div class="avatar">VK</div><div><div class="cand-name">Vikram Kapoor</div><div class="cand-role">Frontend · NeuralWave</div></div></div>
+          <div><span class="score-pill">76</span></div>
+          <div><span class="verified-pill">✓ On-chain</span></div>
+          <div><span class="trend-eq">— 0</span></div>
+          <div><button class="action-btn">View</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lb-side">
+      <div class="stats-card">
+        <div class="stats-card-title">Platform Stats</div>
+        <div class="stat-item"><span class="stat-lbl">Total interviews</span><span class="stat-val accent">2,418</span></div>
+        <div class="stat-item"><span class="stat-lbl">Certs minted</span><span class="stat-val green">1,903</span></div>
+        <div class="stat-item"><span class="stat-lbl">Avg. score</span><span class="stat-val">72.4</span></div>
+        <div class="stat-item"><span class="stat-lbl">Top score ever</span><span class="stat-val green">99</span></div>
+        <div class="stat-item"><span class="stat-lbl">Companies hiring</span><span class="stat-val accent">24</span></div>
+      </div>
+
+      <div class="activity-card">
+        <div class="activity-title">Live Activity</div>
+        <div class="activity-item">
+          <div class="act-dot green"></div>
+          <div><div class="activity-text"><strong>Priya S.</strong> completed Frontend interview</div><div class="activity-time">2 min ago</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="act-dot accent"></div>
+          <div><div class="activity-text"><strong>TechCorp</strong> viewed your certificate</div><div class="activity-time">8 min ago</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="act-dot amber"></div>
+          <div><div class="activity-text"><strong>Mihir R.</strong> minted a certificate</div><div class="activity-time">15 min ago</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="act-dot green"></div>
+          <div><div class="activity-text"><strong>Finova</strong> posted 2 new roles</div><div class="activity-time">1 hr ago</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const tabs = ['home','interview','result','leaderboard'];
+  document.querySelectorAll('.nav-tab')[tabs.indexOf(id)].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if (id === 'interview') startTimer();
+}
+
+let timerSec = 720, timerInt = null;
+function startTimer() {
+  if (timerInt) return;
+  timerInt = setInterval(() => {
+    timerSec = Math.max(0, timerSec - 1);
+    const m = String(Math.floor(timerSec/60)).padStart(2,'0');
+    const s = String(timerSec%60).padStart(2,'0');
+    const el = document.getElementById('chat-timer');
+    if (el) el.textContent = m+':'+s;
+    if (timerSec <= 60) { const el2 = document.getElementById('chat-timer'); if(el2) el2.style.color='var(--red)'; }
+  }, 1000);
+}
+
+let challengeStep = 1;
+const challenges = [
+  null,
+  "🎯 <strong>Challenge 2:</strong> Design a reusable modal component in React that supports any content, handles keyboard accessibility, and prevents background scroll. How would you structure it?",
+  "🎯 <strong>Challenge 3:</strong> A client says 'the site feels slow on mobile'. You have 30 minutes before a demo. What do you do first?"
+];
+const scoreData = [
+  {rel:null,cre:null,dep:null},
+  {rel:91,cre:80,dep:85},
+  {rel:91,cre:82,dep:88},
+];
+
+function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const val = input.value.trim();
+  if (!val) return;
+  const msgs = document.getElementById('chat-messages');
+
+  const userDiv = document.createElement('div');
+  userDiv.className = 'msg user';
+  userDiv.innerHTML = `<div class="msg-bubble">${val}</div><div class="msg-time">Now</div>`;
+  msgs.appendChild(userDiv);
+  input.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+
+  const typing = document.createElement('div');
+  typing.className = 'msg ai';
+  typing.innerHTML = `<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  msgs.appendChild(typing);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  setTimeout(() => {
+    typing.remove();
+    const sc = scoreData[Math.min(challengeStep, 2)];
+    if (sc.rel) {
+      setScore('sc-rel', sc.rel);
+      setScore('sc-cre', sc.cre);
+      setScore('sc-dep', sc.dep);
+      const ov = Math.round((sc.rel+sc.cre+sc.dep)/3);
+      const el = document.getElementById('sc-overall');
+      if(el){el.textContent=ov;}
+      animBar('cfill-rel',sc.rel); document.getElementById('cr-rel').textContent=sc.rel;
+      animBar('cfill-cre',sc.cre); document.getElementById('cr-cre').textContent=sc.cre;
+      animBar('cfill-dep',sc.dep); document.getElementById('cr-dep').textContent=sc.dep;
+      const rp = document.getElementById('rank-preview');
+      if(rp) rp.textContent='#2 / 247';
+    }
+    let reply = '';
+    if (challengeStep===1) {
+      reply = `Good thinking! React.memo and useCallback are solid first steps. Score so far: <strong>Relevance 91 · Creativity 80 · Depth 85</strong>.<br><br>`+challenges[1];
+      document.getElementById('prog').style.width='66%';
+      document.getElementById('prog-label').textContent='2 of 3 challenges';
+    } else if (challengeStep===2) {
+      reply = `Excellent — the keyboard trap and portal approach shows real depth. Updated: <strong>Relevance 91 · Creativity 82 · Depth 88</strong>.<br><br>`+challenges[2];
+      document.getElementById('prog').style.width='100%';
+      document.getElementById('prog-label').textContent='3 of 3 — Final!';
+    } else {
+      reply = `Interview complete! 🎉<br><br>Overall score: <strong style="color:var(--accent)">87 / 100</strong> — <strong>top 8%</strong>.<br><br>Head to <strong>Certificate</strong> to mint your Polygon credential!`;
+    }
+    challengeStep++;
+    const aiDiv = document.createElement('div');
+    aiDiv.className = 'msg ai';
+    aiDiv.innerHTML = `<div class="msg-bubble">${reply}</div><div class="msg-time">Now</div>`;
+    msgs.appendChild(aiDiv);
+    msgs.scrollTop = msgs.scrollHeight;
+    if (challengeStep>3) {
+      input.disabled = true;
+      input.placeholder = 'Interview complete — mint your certificate!';
+    }
+  }, 1300);
+}
+
+function setScore(id, val) {
+  const el = document.getElementById(id);
+  if(el){el.textContent=val;el.classList.add('lit');}
+}
+function animBar(id, pct) {
+  const el = document.getElementById(id);
+  if(el) setTimeout(()=>el.style.width=pct+'%',60);
+}
+
+function mintNFT() {
+  const btn = document.getElementById('mint-btn');
+  btn.textContent='⏳ Minting…';
+  btn.disabled=true;
+  setTimeout(()=>{
+    const hash='0x'+Math.random().toString(16).substr(2,4)+'...'+Math.random().toString(16).substr(2,4);
+    document.getElementById('nft-hash').textContent=hash;
+    document.getElementById('minted-msg').style.display='block';
+    btn.style.display='none';
+  },2000);
+}
+
+document.querySelectorAll('.filter-chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    chip.closest('.filter-row').querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+  });
+});
+</script>
+</html>
