@@ -229,19 +229,6 @@ npx hardhat run scripts/deploy.js --network mumbai
 - [ ] Company analytics dashboard
 - [ ] Mobile app (React Native)
 
----
-
-## 👥 Team — Code Ninjaz
-
-| Member | Role |
-|---|---|
-| **Alpha** | AI & Backend |
-| **Beta** | Blockchain & Smart Contracts |
-| **Gama** | Frontend & UI/UX |
-| **Zennon** | Product & Presentation |
-
----
-
 ## 📄 License
 
 MIT License — see [LICENSE](LICENSE) for details.
